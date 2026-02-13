@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Search Data Excel</title>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+</head>
+<body>
+
+    <h2>Pencarian Data</h2>
+
+    <input type="text" id="searchInput" placeholder="Masukkan kode...">
+    <button onclick="searchData()">Cari</button>
+
+    <h3>Hasil:</h3>
+    <div id="result"></div>
+
+<script>
+let excelData = [];
+
+// Load file Excel saat halaman dibuka
+fetch("data.xlsx")
+    .then(response => response.arrayBuffer())
+    .then(data => {
+        const workbook = XLSX.read(data, { type: "array" });
+        const sheetName = workbook.SheetNames[0];
+        const sheet = workbook.Sheets[sheetName];
+        excelData = XLSX.utils.sheet_to_json(sheet);
+        console.log(excelData);
+    });
+
+// Fungsi pencarian
+function searchData() {
+    const keyword = document.getElementById("searchInput").value.trim();
+    const resultDiv = document.getElementById("result");
+
+    const result = excelData.find(item => item.kode === keyword);
+
+    if (result) {
+        resultDiv.innerHTML = `
+            <p><strong>Kode:</strong> ${result.kode}</p>
+            <p><strong>Nama:</strong> ${result.nama_barang}</p>
+            <p><strong>Harga:</strong> ${result.harga}</p>
+        `;
+    } else {
+        resultDiv.innerHTML = "<p>Data tidak ditemukan.</p>";
+    }
+}
+</script>
+
+</body>
+</html>
